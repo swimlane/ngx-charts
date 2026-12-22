@@ -161,9 +161,13 @@ export class CircleSeriesComponent implements OnChanges, OnInit {
   }
 
   getActiveCircle(): Circle {
+    if (this.visibleValue === undefined || this.visibleValue === null) {
+      return undefined;
+    }
+
     const indexActiveDataPoint = this.data.series.findIndex(d => {
       const label = d.name;
-      return label && this.visibleValue && label.toString() === this.visibleValue.toString() && d.value !== undefined;
+      return label?.toString() === this.visibleValue.toString() && d.value !== undefined;
     });
 
     if (indexActiveDataPoint === -1) {

@@ -3,6 +3,7 @@
 ## HEAD (unreleased)
 
 - Fix: Pie Grid animated percent label now matches the static label (72.7% no longer rounds to 73% when animations are on).
+- Fix: Line and area charts now show the hover dot, and emit `select` when it is clicked, for a point whose x value is 0.
 
 ## 25.0.4
 
