@@ -2,6 +2,7 @@
 
 ## HEAD (unreleased)
 
+- Fix: Charts that keep updating no longer run out of ids and stop with `Maximum call stack size exceeded`.
 - Fix: Pie Grid animated percent label now matches the static label (72.7% no longer rounds to 73% when animations are on).
 
 ## 25.0.4

@@ -1,26 +1,18 @@
-const cache = {};
+// Random, so that two copies of the library on one page do not return the same ids.
+const prefix = ('0000' + ((Math.random() * Math.pow(36, 4)) << 0).toString(36)).slice(-4);
+
+let count = 0;
 
 /**
  * Generates a short id.
  *
  * Description:
- *   A 4-character alphanumeric sequence (364 = 1.6 million)
+ *   A 4-character alphanumeric sequence, chosen once, followed by a running number.
  *   This should only be used for JavaScript specific models.
- *   http://stackoverflow.com/questions/6248666/how-to-generate-short-uid-like-ax4j9z-in-js
  *
- *   Example: `ebgf`
+ *   Example: `aebgf0`, `aebgf1`
  */
 export function id(): string {
-  let newId = ('0000' + ((Math.random() * Math.pow(36, 4)) << 0).toString(36)).slice(-4);
-
-  // append a 'a' because neo gets mad
-  newId = `a${newId}`;
-
-  // ensure not already used
-  if (!cache[newId]) {
-    cache[newId] = true;
-    return newId;
-  }
-
-  return id();
+  // starts with an 'a' because neo gets mad
+  return `a${prefix}${(count++).toString(36)}`;
 }
