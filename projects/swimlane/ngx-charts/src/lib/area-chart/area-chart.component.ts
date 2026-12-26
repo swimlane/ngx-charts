@@ -138,7 +138,7 @@ import { select } from 'd3-selection';
       </svg:g>
       <svg:g
         ngx-charts-timeline
-        *ngIf="timeline && scaleType != 'ordinal'"
+        *ngIf="showTimeline"
         [attr.transform]="timelineTransform"
         [results]="results"
         [view]="[timelineWidth, height]"
@@ -261,11 +261,11 @@ export class AreaChartComponent extends BaseChartComponent {
       legendPosition: this.legendPosition
     });
 
-    if (this.timeline) {
+    this.xDomain = this.getXDomain();
+    if (this.showTimeline) {
       this.dims.height -= this.timelineHeight + this.margin[2] + this.timelinePadding;
     }
 
-    this.xDomain = this.getXDomain();
     if (this.filteredDomain) {
       this.xDomain = this.filteredDomain;
     }
@@ -293,8 +293,12 @@ export class AreaChartComponent extends BaseChartComponent {
     refLines.forEach(line => parent.appendChild(line));
   }
 
+  protected get showTimeline(): boolean {
+    return this.timeline && this.scaleType !== ScaleType.Ordinal;
+  }
+
   updateTimeline(): void {
-    if (this.timeline) {
+    if (this.showTimeline) {
       this.timelineWidth = this.dims.width;
       this.timelineXDomain = this.getXDomain();
       this.timelineXScale = this.getXScale(this.timelineXDomain, this.timelineWidth);
