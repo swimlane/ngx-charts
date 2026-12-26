@@ -153,7 +153,7 @@ import { isPlatformServer } from '@angular/common';
       </svg:g>
       <svg:g
         ngx-charts-timeline
-        *ngIf="timeline && scaleType != 'ordinal'"
+        *ngIf="showTimeline"
         [attr.transform]="timelineTransform"
         [results]="results"
         [view]="[timelineWidth, height]"
@@ -302,11 +302,11 @@ export class LineChartComponent extends BaseChartComponent implements OnInit {
       legendPosition: this.legendPosition
     });
 
-    if (this.timeline) {
+    this.xDomain = this.getXDomain();
+    if (this.showTimeline) {
       this.dims.height -= this.timelineHeight + this.margin[2] + this.timelinePadding;
     }
 
-    this.xDomain = this.getXDomain();
     if (this.filteredDomain) {
       this.xDomain = this.filteredDomain;
     }
@@ -328,8 +328,12 @@ export class LineChartComponent extends BaseChartComponent implements OnInit {
     this.clipPath = `url(#${this.clipPathId})`;
   }
 
+  protected get showTimeline(): boolean {
+    return this.timeline && this.scaleType !== ScaleType.Ordinal;
+  }
+
   updateTimeline(): void {
-    if (this.timeline) {
+    if (this.showTimeline) {
       this.timelineWidth = this.dims.width;
       this.timelineXDomain = this.getXDomain();
       this.timelineXScale = this.getXScale(this.timelineXDomain, this.timelineWidth);
