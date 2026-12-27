@@ -2,6 +2,7 @@
 
 ## HEAD (unreleased)
 
+- Fix: Line and area charts no longer leave a gap for a hidden timeline when the x-axis is ordinal.
 - Fix: Pie Grid animated percent label now matches the static label (72.7% no longer rounds to 73% when animations are on).
 
 ## 25.0.4
