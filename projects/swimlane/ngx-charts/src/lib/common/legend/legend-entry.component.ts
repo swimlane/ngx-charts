@@ -35,7 +35,8 @@ export class LegendEntryComponent {
   @Output() deactivate: EventEmitter<{ name: string }> = new EventEmitter();
   @Output() toggle: EventEmitter<string> = new EventEmitter();
 
-  private activatedByFocus = false;
+  private hovered = false;
+  private focused = false;
 
   get trimmedLabel(): string {
     return this.formattedLabel || '(empty)';
@@ -43,13 +44,18 @@ export class LegendEntryComponent {
 
   @HostListener('mouseenter')
   onMouseEnter(): void {
-    this.activate.emit({ name: this.label });
+    this.hovered = true;
+    if (!this.focused) {
+      this.activate.emit({ name: this.label });
+    }
   }
 
   @HostListener('mouseleave')
   onMouseLeave(): void {
-    this.activatedByFocus = false;
-    this.deactivate.emit({ name: this.label });
+    this.hovered = false;
+    if (!this.focused) {
+      this.deactivate.emit({ name: this.label });
+    }
   }
 
   onKeydown(event: Event): void {
@@ -60,15 +66,19 @@ export class LegendEntryComponent {
   onFocus(event: FocusEvent): void {
     // a click focuses the entry too, but there the pointer already activated it
     if ((event.target as Element).matches(':focus-visible')) {
-      this.activatedByFocus = true;
-      this.activate.emit({ name: this.label });
+      this.focused = true;
+      if (!this.hovered) {
+        this.activate.emit({ name: this.label });
+      }
     }
   }
 
   onBlur(): void {
-    if (this.activatedByFocus) {
-      this.activatedByFocus = false;
-      this.deactivate.emit({ name: this.label });
+    if (this.focused) {
+      this.focused = false;
+      if (!this.hovered) {
+        this.deactivate.emit({ name: this.label });
+      }
     }
   }
 }

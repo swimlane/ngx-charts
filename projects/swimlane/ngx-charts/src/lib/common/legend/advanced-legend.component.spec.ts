@@ -257,6 +257,30 @@ describe('<ngx-charts-advanced-legend>', () => {
     ]);
   });
 
+  it('should keep a focused item active while the pointer passes and the data is updated', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const item: HTMLElement = fixture.nativeElement.querySelector('.legend-item');
+    vi.spyOn(item, 'matches').mockReturnValue(true);
+    const { events } = fixture.componentInstance;
+
+    item.dispatchEvent(new FocusEvent('focus'));
+    fixture.componentInstance.data = fixture.componentInstance.data.map(d => ({ ...d }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.legend-item')).toBe(item);
+
+    item.dispatchEvent(new MouseEvent('mouseenter'));
+    item.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(events).toEqual([['activate', 'a']]);
+
+    item.dispatchEvent(new FocusEvent('blur'));
+    expect(events).toEqual([
+      ['activate', 'a'],
+      ['deactivate', 'a']
+    ]);
+  });
+
   function loadLegendItemElements(fixture: ComponentFixture<TestComponent>) {
     const legendItemsElements = fixture.debugElement.nativeElement.querySelector('.legend-items');
     const legendItemValueElements = fixture.debugElement.nativeElement.querySelectorAll('.legend-items .item-value');

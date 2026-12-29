@@ -137,6 +137,31 @@ describe('<ngx-charts-legend>', () => {
     ]);
   });
 
+  it('should keep the entry active until it is neither hovered nor focused', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement.querySelector('ngx-charts-legend-entry');
+    const entry: HTMLElement = host.querySelector('.legend-entry');
+    vi.spyOn(entry, 'matches').mockReturnValue(true);
+    const { events } = fixture.componentInstance;
+
+    entry.dispatchEvent(new FocusEvent('focus'));
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(events).toEqual([['activate', 'complete']]);
+
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    entry.dispatchEvent(new FocusEvent('blur'));
+    expect(events).toEqual([['activate', 'complete']]);
+
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(events).toEqual([
+      ['activate', 'complete'],
+      ['deactivate', 'complete']
+    ]);
+  });
+
   it('should not activate the entry again when a click focuses it', () => {
     const fixture = TestBed.createComponent(TestComponent);
     fixture.detectChanges();

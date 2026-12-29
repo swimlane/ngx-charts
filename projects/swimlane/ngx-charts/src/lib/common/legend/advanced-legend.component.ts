@@ -49,13 +49,13 @@ export interface AdvancedLegendItem {
             role="button"
             tabindex="0"
             class="legend-item"
-            (mouseenter)="activate.emit(legendItem.data)"
-            (mouseleave)="onMouseLeave(legendItem.data)"
+            (mouseenter)="onMouseEnter(legendItem)"
+            (mouseleave)="onMouseLeave(legendItem)"
             (click)="select.emit(legendItem.data)"
             (keydown.enter)="onKeydown($event, legendItem.data)"
             (keydown.space)="onKeydown($event, legendItem.data)"
-            (focus)="onFocus($event, legendItem.data)"
-            (blur)="onBlur()"
+            (focus)="onFocus($event, legendItem)"
+            (blur)="onBlur(legendItem)"
           >
             <div class="item-color" [style.border-left-color]="legendItem.color"></div>
             <div
@@ -110,17 +110,26 @@ export class AdvancedLegendComponent implements OnChanges {
 
   defaultValueFormatting: (value: StringOrNumberOrDate) => string = value => value.toLocaleString();
 
-  private activatedByFocus: DataItem = null;
+  // labels, because the data items are replaced when the chart updates
+  private hoveredLabel: string = null;
+  private focusedLabel: string = null;
 
   ngOnChanges(changes: SimpleChanges): void {
     this.update();
   }
 
-  onMouseLeave(item: DataItem): void {
-    if (this.activatedByFocus === item) {
-      this.activatedByFocus = null;
+  onMouseEnter(item: AdvancedLegendItem): void {
+    this.hoveredLabel = item.label;
+    if (this.focusedLabel !== item.label) {
+      this.activate.emit(item.data);
     }
-    this.deactivate.emit(item);
+  }
+
+  onMouseLeave(item: AdvancedLegendItem): void {
+    this.hoveredLabel = null;
+    if (this.focusedLabel !== item.label) {
+      this.deactivate.emit(item.data);
+    }
   }
 
   onKeydown(event: Event, item: DataItem): void {
@@ -128,19 +137,22 @@ export class AdvancedLegendComponent implements OnChanges {
     this.select.emit(item);
   }
 
-  onFocus(event: FocusEvent, item: DataItem): void {
+  onFocus(event: FocusEvent, item: AdvancedLegendItem): void {
     // a click focuses the item too, but there the pointer already activated it
     if ((event.target as Element).matches(':focus-visible')) {
-      this.activatedByFocus = item;
-      this.activate.emit(item);
+      this.focusedLabel = item.label;
+      if (this.hoveredLabel !== item.label) {
+        this.activate.emit(item.data);
+      }
     }
   }
 
-  onBlur(): void {
-    if (this.activatedByFocus) {
-      const item = this.activatedByFocus;
-      this.activatedByFocus = null;
-      this.deactivate.emit(item);
+  onBlur(item: AdvancedLegendItem): void {
+    if (this.focusedLabel === item.label) {
+      this.focusedLabel = null;
+      if (this.hoveredLabel !== item.label) {
+        this.deactivate.emit(item.data);
+      }
     }
   }
 
