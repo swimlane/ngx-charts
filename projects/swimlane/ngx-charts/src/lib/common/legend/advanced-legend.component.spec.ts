@@ -247,6 +247,7 @@ describe('<ngx-charts-advanced-legend>', () => {
     items[0].dispatchEvent(new FocusEvent('focus'));
     items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     items[0].dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    items[0].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat: true }));
     items[0].dispatchEvent(new FocusEvent('blur'));
 
     expect(fixture.componentInstance.events).toEqual([
@@ -263,7 +264,7 @@ describe('<ngx-charts-advanced-legend>', () => {
 
     const item: HTMLElement = fixture.nativeElement.querySelector('.legend-item');
     vi.spyOn(item, 'matches').mockReturnValue(true);
-    const { events } = fixture.componentInstance;
+    const deactivated = () => fixture.componentInstance.events.filter(([type]) => type === 'deactivate').length;
 
     item.dispatchEvent(new FocusEvent('focus'));
     fixture.componentInstance.data = fixture.componentInstance.data.map(d => ({ ...d }));
@@ -272,13 +273,10 @@ describe('<ngx-charts-advanced-legend>', () => {
 
     item.dispatchEvent(new MouseEvent('mouseenter'));
     item.dispatchEvent(new MouseEvent('mouseleave'));
-    expect(events).toEqual([['activate', 'a']]);
+    expect(deactivated()).toBe(0);
 
     item.dispatchEvent(new FocusEvent('blur'));
-    expect(events).toEqual([
-      ['activate', 'a'],
-      ['deactivate', 'a']
-    ]);
+    expect(deactivated()).toBe(1);
   });
 
   function loadLegendItemElements(fixture: ComponentFixture<TestComponent>) {

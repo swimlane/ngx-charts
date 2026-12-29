@@ -45,9 +45,7 @@ export class LegendEntryComponent {
   @HostListener('mouseenter')
   onMouseEnter(): void {
     this.hovered = true;
-    if (!this.focused) {
-      this.activate.emit({ name: this.label });
-    }
+    this.activate.emit({ name: this.label });
   }
 
   @HostListener('mouseleave')
@@ -60,7 +58,9 @@ export class LegendEntryComponent {
 
   onKeydown(event: Event): void {
     event.preventDefault();
-    this.select.emit(this.formattedLabel);
+    if (!(event as KeyboardEvent).repeat) {
+      this.select.emit(this.formattedLabel);
+    }
   }
 
   onFocus(event: FocusEvent): void {

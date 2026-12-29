@@ -120,9 +120,7 @@ export class AdvancedLegendComponent implements OnChanges {
 
   onMouseEnter(item: AdvancedLegendItem): void {
     this.hoveredLabel = item.label;
-    if (this.focusedLabel !== item.label) {
-      this.activate.emit(item.data);
-    }
+    this.activate.emit(item.data);
   }
 
   onMouseLeave(item: AdvancedLegendItem): void {
@@ -134,7 +132,9 @@ export class AdvancedLegendComponent implements OnChanges {
 
   onKeydown(event: Event, item: DataItem): void {
     event.preventDefault();
-    this.select.emit(item);
+    if (!(event as KeyboardEvent).repeat) {
+      this.select.emit(item);
+    }
   }
 
   onFocus(event: FocusEvent, item: AdvancedLegendItem): void {
