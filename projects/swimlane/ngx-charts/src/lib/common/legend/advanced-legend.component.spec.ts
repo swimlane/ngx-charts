@@ -19,6 +19,9 @@ import { ScaleType } from '../types/scale-type.enum';
       [valueFormatting]="valueFormatting"
       [labelFormatting]="labelFormatting"
       [percentageFormatting]="percentageFormatting"
+      (select)="events.push(['select', $event.name])"
+      (activate)="events.push(['activate', $event.name])"
+      (deactivate)="events.push(['deactivate', $event.name])"
     >
     </ngx-charts-advanced-legend>
   `,
@@ -32,6 +35,7 @@ class TestComponent {
   legendWidth: number;
   data: any;
   roundPercentages = false;
+  events: [string, string][] = [];
 
   constructor() {
     const scheme: Color = {
@@ -230,6 +234,27 @@ describe('<ngx-charts-advanced-legend>', () => {
     });
     const sum = Number(percentages.reduce((a, b) => a + b, 0).toFixed(2));
     expect(sum).toBe(0);
+  });
+
+  it('should make every item reachable and operable with the keyboard', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const items: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.legend-item'));
+    expect(items.every(item => item.tabIndex === 0 && item.getAttribute('role') === 'button')).toBe(true);
+
+    vi.spyOn(items[0], 'matches').mockReturnValue(true);
+    items[0].dispatchEvent(new FocusEvent('focus'));
+    items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    items[0].dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+    items[0].dispatchEvent(new FocusEvent('blur'));
+
+    expect(fixture.componentInstance.events).toEqual([
+      ['activate', 'a'],
+      ['select', 'a'],
+      ['select', 'a'],
+      ['deactivate', 'a']
+    ]);
   });
 
   function loadLegendItemElements(fixture: ComponentFixture<TestComponent>) {

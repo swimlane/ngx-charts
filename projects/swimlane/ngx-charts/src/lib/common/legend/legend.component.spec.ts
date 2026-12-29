@@ -19,6 +19,9 @@ const longLabel = 'A very long legend label that should truncate with an ellipsi
       [data]="seriesData"
       [height]="legendHeight"
       [width]="legendWidth"
+      (labelClick)="events.push(['click', $event])"
+      (labelActivate)="events.push(['activate', $event.name])"
+      (labelDeactivate)="events.push(['deactivate', $event.name])"
     >
     </ngx-charts-legend>
   `,
@@ -32,6 +35,7 @@ class TestComponent {
   colors: any;
   legendHeight: number = 200;
   legendWidth: number = 120;
+  events: [string, string][] = [];
 
   constructor() {
     const scheme: Color = {
@@ -96,5 +100,52 @@ describe('<ngx-charts-legend>', () => {
     expect(styles.textOverflow).toBe('ellipsis');
     expect(styles.overflow).toBe('hidden');
     expect(styles.whiteSpace).toBe('nowrap');
+  });
+
+  it('should make every entry reachable and operable with the keyboard', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const entries: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.legend-entry'));
+    expect(entries.map(entry => entry.tabIndex)).toEqual([0, 0]);
+    expect(entries.map(entry => entry.getAttribute('role'))).toEqual(['button', 'button']);
+
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    entries[0].dispatchEvent(enter);
+    entries[1].dispatchEvent(space);
+
+    expect(fixture.componentInstance.events).toEqual([
+      ['click', 'complete'],
+      ['click', 'not complete']
+    ]);
+    expect(space.defaultPrevented).toBe(true);
+  });
+
+  it('should activate the entry while it has keyboard focus', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const entry: HTMLElement = fixture.nativeElement.querySelector('.legend-entry');
+    vi.spyOn(entry, 'matches').mockReturnValue(true);
+    entry.dispatchEvent(new FocusEvent('focus'));
+    entry.dispatchEvent(new FocusEvent('blur'));
+
+    expect(fixture.componentInstance.events).toEqual([
+      ['activate', 'complete'],
+      ['deactivate', 'complete']
+    ]);
+  });
+
+  it('should not activate the entry again when a click focuses it', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const entry: HTMLElement = fixture.nativeElement.querySelector('.legend-entry');
+    vi.spyOn(entry, 'matches').mockReturnValue(false);
+    entry.dispatchEvent(new FocusEvent('focus'));
+    entry.dispatchEvent(new FocusEvent('blur'));
+
+    expect(fixture.componentInstance.events).toEqual([]);
   });
 });

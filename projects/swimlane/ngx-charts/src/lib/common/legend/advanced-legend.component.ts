@@ -46,11 +46,16 @@ export interface AdvancedLegendItem {
         <div class="legend-items">
           <div
             *ngFor="let legendItem of legendItems; trackBy: trackBy"
-            tabindex="-1"
+            role="button"
+            tabindex="0"
             class="legend-item"
             (mouseenter)="activate.emit(legendItem.data)"
-            (mouseleave)="deactivate.emit(legendItem.data)"
+            (mouseleave)="onMouseLeave(legendItem.data)"
             (click)="select.emit(legendItem.data)"
+            (keydown.enter)="onKeydown($event, legendItem.data)"
+            (keydown.space)="onKeydown($event, legendItem.data)"
+            (focus)="onFocus($event, legendItem.data)"
+            (blur)="onBlur()"
           >
             <div class="item-color" [style.border-left-color]="legendItem.color"></div>
             <div
@@ -105,8 +110,38 @@ export class AdvancedLegendComponent implements OnChanges {
 
   defaultValueFormatting: (value: StringOrNumberOrDate) => string = value => value.toLocaleString();
 
+  private activatedByFocus: DataItem = null;
+
   ngOnChanges(changes: SimpleChanges): void {
     this.update();
+  }
+
+  onMouseLeave(item: DataItem): void {
+    if (this.activatedByFocus === item) {
+      this.activatedByFocus = null;
+    }
+    this.deactivate.emit(item);
+  }
+
+  onKeydown(event: Event, item: DataItem): void {
+    event.preventDefault();
+    this.select.emit(item);
+  }
+
+  onFocus(event: FocusEvent, item: DataItem): void {
+    // a click focuses the item too, but there the pointer already activated it
+    if ((event.target as Element).matches(':focus-visible')) {
+      this.activatedByFocus = item;
+      this.activate.emit(item);
+    }
+  }
+
+  onBlur(): void {
+    if (this.activatedByFocus) {
+      const item = this.activatedByFocus;
+      this.activatedByFocus = null;
+      this.deactivate.emit(item);
+    }
   }
 
   getTotal(): number {

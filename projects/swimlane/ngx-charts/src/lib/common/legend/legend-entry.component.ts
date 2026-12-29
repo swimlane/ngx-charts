@@ -5,10 +5,15 @@ import { Component, Input, Output, ChangeDetectionStrategy, HostListener, EventE
   template: `
     <span
       [title]="formattedLabel"
-      tabindex="-1"
+      role="button"
+      tabindex="0"
       class="legend-entry"
       [class.active]="isActive"
       (click)="select.emit(formattedLabel)"
+      (keydown.enter)="onKeydown($event)"
+      (keydown.space)="onKeydown($event)"
+      (focus)="onFocus($event)"
+      (blur)="onBlur()"
     >
       <span class="legend-label-color" [style.background-color]="color" (click)="toggle.emit(formattedLabel)"> </span>
       <span class="legend-label-text">
@@ -30,6 +35,8 @@ export class LegendEntryComponent {
   @Output() deactivate: EventEmitter<{ name: string }> = new EventEmitter();
   @Output() toggle: EventEmitter<string> = new EventEmitter();
 
+  private activatedByFocus = false;
+
   get trimmedLabel(): string {
     return this.formattedLabel || '(empty)';
   }
@@ -41,6 +48,27 @@ export class LegendEntryComponent {
 
   @HostListener('mouseleave')
   onMouseLeave(): void {
+    this.activatedByFocus = false;
     this.deactivate.emit({ name: this.label });
+  }
+
+  onKeydown(event: Event): void {
+    event.preventDefault();
+    this.select.emit(this.formattedLabel);
+  }
+
+  onFocus(event: FocusEvent): void {
+    // a click focuses the entry too, but there the pointer already activated it
+    if ((event.target as Element).matches(':focus-visible')) {
+      this.activatedByFocus = true;
+      this.activate.emit({ name: this.label });
+    }
+  }
+
+  onBlur(): void {
+    if (this.activatedByFocus) {
+      this.activatedByFocus = false;
+      this.deactivate.emit({ name: this.label });
+    }
   }
 }
