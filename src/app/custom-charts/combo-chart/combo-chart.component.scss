@@ -1,3 +1,7 @@
+:where(.ngx-charts text:not([fill])) {
+  fill: var(--ngx-charts-text-color, inherit);
+}
+
 .ngx-charts {
   float: left;
   overflow: visible;
@@ -57,10 +61,6 @@
     &:hover {
       cursor: pointer;
     }
-  }
-
-  text {
-    fill: var(--ngx-charts-text-color, inherit);
   }
 
   .label {
