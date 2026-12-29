@@ -59,6 +59,10 @@
     }
   }
 
+  text {
+    fill: var(--ngx-charts-text-color, inherit);
+  }
+
   .label {
     font-size: 12px;
     font-weight: normal;
@@ -69,7 +73,7 @@
   }
 
   .gridline-path {
-    stroke: #ddd;
+    stroke: var(--ngx-charts-grid-color, #ddd);
     stroke-width: 1;
     fill: none;
   }
@@ -81,7 +85,7 @@
 
     &.odd {
       rect {
-        fill: rgba(0, 0, 0, 0.05);
+        fill: var(--ngx-charts-tint-color, rgba(0, 0, 0, 0.05));
       }
     }
   }

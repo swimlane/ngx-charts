@@ -3,11 +3,11 @@
 
   .background-bar {
     path {
-      fill: rgba(0, 0, 0, 0.05);
+      fill: var(--ngx-charts-tint-color, rgba(0, 0, 0, 0.05));
     }
   }
 
   .units {
-    fill: #666;
+    fill: var(--ngx-charts-text-color, #666);
   }
 }

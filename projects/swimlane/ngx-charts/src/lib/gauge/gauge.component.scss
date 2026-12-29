@@ -1,18 +1,18 @@
 .gauge {
   .background-arc {
     path {
-      fill: rgba(0, 0, 0, 0.05);
+      fill: var(--ngx-charts-tint-color, rgba(0, 0, 0, 0.05));
     }
   }
 
   .gauge-tick {
     path {
-      stroke: #666;
+      stroke: var(--ngx-charts-text-color, #666);
     }
 
     text {
       font-size: 12px;
-      fill: #666;
+      fill: var(--ngx-charts-text-color, #666);
       font-weight: bold;
     }
   }

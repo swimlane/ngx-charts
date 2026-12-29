@@ -6,6 +6,7 @@
 - [Features](features.md)
 - [Installing](installing.md)
 - [Custom Charts](custom-charts.md)
+- [Theming](theming.md)
 - Examples
   - Bar Charts
     - [Vertical Bar Chart](examples/bar-charts/vertical-bar-chart.md)

@@ -14,6 +14,11 @@
   }
 }
 
+// `:where` keeps the specificity at zero, so that `fill` rules of applications always win
+:where(.ngx-charts text:not([fill])) {
+  fill: var(--ngx-charts-text-color, inherit);
+}
+
 .ngx-charts {
   float: left;
   overflow: visible;
@@ -92,13 +97,13 @@
   }
 
   .gridline-path {
-    stroke: #ddd;
+    stroke: var(--ngx-charts-grid-color, #ddd);
     stroke-width: 1;
     fill: none;
   }
 
   .refline-path {
-    stroke: #a8b2c7;
+    stroke: var(--ngx-charts-refline-color, #a8b2c7);
     stroke-width: 1;
     stroke-dasharray: 5;
     stroke-dashoffset: 5;
@@ -114,7 +119,7 @@
   }
 
   .gridline-path-dotted {
-    stroke: #ddd;
+    stroke: var(--ngx-charts-grid-color, #ddd);
     stroke-width: 1;
     fill: none;
     stroke-dasharray: 1, 20;
@@ -128,7 +133,7 @@
 
     &.odd {
       rect {
-        fill: rgba(0, 0, 0, 0.05);
+        fill: var(--ngx-charts-tint-color, rgba(0, 0, 0, 0.05));
       }
     }
   }

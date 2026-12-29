@@ -1,6 +1,6 @@
 .timeline {
   .brush-background {
-    fill: rgba(0, 0, 0, 0.05);
+    fill: var(--ngx-charts-tint-color, rgba(0, 0, 0, 0.05));
   }
 
   .brush {

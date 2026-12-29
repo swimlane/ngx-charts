@@ -49,7 +49,7 @@
     flex-wrap: wrap;
     white-space: nowrap;
     border-radius: 3px;
-    background: rgba(0, 0, 0, 0.05);
+    background: var(--ngx-charts-tint-color, rgba(0, 0, 0, 0.05));
 
     &.vertical-legend {
       overflow-x: hidden;
@@ -71,10 +71,10 @@
     cursor: pointer;
     font-size: 90%;
     margin: 8px;
-    color: #afb7c8;
+    color: var(--ngx-charts-legend-color, #afb7c8);
 
     &:hover {
-      color: #000;
+      color: var(--ngx-charts-legend-active-color, #000);
       -webkit-transition: 0.2s;
       -moz-transition: 0.2s;
       transition: 0.2s;
@@ -82,7 +82,7 @@
 
     .active {
       .legend-label-text {
-        color: #000;
+        color: var(--ngx-charts-legend-active-color, #000);
       }
     }
   }

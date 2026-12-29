@@ -2,6 +2,7 @@
 
 ## HEAD (unreleased)
 
+- Feature: Added CSS custom properties for the colors of texts, grid lines and legends (#1574)
 - Fix: Pie Grid animated percent label now matches the static label (72.7% no longer rounds to 73% when animations are on).
 
 ## 25.0.4
