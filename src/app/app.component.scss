@@ -206,6 +206,12 @@ main {
   $color-text-light: #f0f1f6;
   $color-text-lighter: #fff;
 
+  --ngx-charts-text-color: #{$color-text-med};
+  --ngx-charts-grid-color: #{$color-bg-med};
+  --ngx-charts-refline-color: #{$color-bg-light};
+  --ngx-charts-tint-color: rgba(255, 255, 255, 0.05);
+  --ngx-charts-legend-active-color: #fff;
+
   background: $color-bg-darkest;
 
   .chart-container {
@@ -213,32 +219,12 @@ main {
   }
 
   .ngx-charts {
-    text {
-      fill: $color-text-med;
-    }
-
     .tooltip-anchor {
       fill: rgb(255, 255, 255);
     }
 
-    .gridline-path {
-      stroke: $color-bg-med;
-    }
-
-    .refline-path {
-      stroke: $color-bg-light;
-    }
-
     .reference-area {
       fill: #fff;
-    }
-
-    .grid-panel {
-      &.odd {
-        rect {
-          fill: rgba(255, 255, 255, 0.05);
-        }
-      }
     }
 
     .number-card {
@@ -251,15 +237,6 @@ main {
       .background-arc {
         path {
           fill: $color-bg-med;
-        }
-      }
-
-      .gauge-tick {
-        path {
-          stroke: $color-text-med;
-        }
-        text {
-          fill: $color-text-med;
         }
       }
     }
@@ -295,28 +272,6 @@ main {
   }
 
   .chart-legend {
-    .legend-labels {
-      background: rgba(255, 255, 255, 0.05) !important;
-    }
-
-    .legend-item {
-      &:hover {
-        color: #fff;
-      }
-    }
-
-    .legend-label {
-      &:hover {
-        color: #fff !important;
-      }
-
-      .active {
-        .legend-label-text {
-          color: #fff !important;
-        }
-      }
-    }
-
     .scale-legend-label {
       color: $color-text-med;
     }
@@ -324,12 +279,6 @@ main {
 
   .advanced-pie-legend {
     color: $color-text-med;
-
-    .legend-item {
-      &:hover {
-        color: #fff !important;
-      }
-    }
   }
 
   .number-card .number-card-label {

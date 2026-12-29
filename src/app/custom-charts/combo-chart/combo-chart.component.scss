@@ -1,3 +1,7 @@
+:where(.ngx-charts text:not([fill])) {
+  fill: var(--ngx-charts-text-color, inherit);
+}
+
 .ngx-charts {
   float: left;
   overflow: visible;
@@ -69,7 +73,7 @@
   }
 
   .gridline-path {
-    stroke: #ddd;
+    stroke: var(--ngx-charts-grid-color, #ddd);
     stroke-width: 1;
     fill: none;
   }
@@ -81,7 +85,7 @@
 
     &.odd {
       rect {
-        fill: rgba(0, 0, 0, 0.05);
+        fill: var(--ngx-charts-tint-color, rgba(0, 0, 0, 0.05));
       }
     }
   }

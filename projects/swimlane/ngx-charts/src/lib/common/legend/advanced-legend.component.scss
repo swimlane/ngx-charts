@@ -30,7 +30,7 @@
         }
 
         &:hover {
-          color: #000;
+          color: var(--ngx-charts-legend-active-color, #000);
           -webkit-transition: 0.2s;
           -moz-transition: 0.2s;
           transition: 0.2s;
