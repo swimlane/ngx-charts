@@ -22,6 +22,7 @@ import {
       (click)="select.emit(formattedLabel)"
       (keydown.enter)="onKeydown($event)"
       (keydown.space)="onKeydown($event)"
+      (keyup)="onFocus($event)"
       (focus)="onFocus($event)"
       (blur)="onBlur()"
     >
@@ -77,9 +78,10 @@ export class LegendEntryComponent {
     }
   }
 
-  onFocus(event: FocusEvent): void {
+  onFocus(event: Event): void {
     // a click focuses the entry too, but there the pointer already activated it
-    if ((event.target as Element).matches(':focus-visible')) {
+    // the focus becomes visible with the next key press, which is why this runs on keyup as well
+    if (!this.focused && (event.target as Element).matches(':focus-visible')) {
       this.focused = true;
       if (!this.hovered) {
         this.activate.emit({ name: this.label });

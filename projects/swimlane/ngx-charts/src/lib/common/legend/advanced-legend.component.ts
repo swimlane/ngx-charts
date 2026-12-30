@@ -54,6 +54,7 @@ export interface AdvancedLegendItem {
             (click)="select.emit(legendItem.data)"
             (keydown.enter)="onKeydown($event, legendItem.data)"
             (keydown.space)="onKeydown($event, legendItem.data)"
+            (keyup)="onFocus($event, legendItem)"
             (focus)="onFocus($event, legendItem)"
             (blur)="onBlur(legendItem)"
           >
@@ -141,9 +142,10 @@ export class AdvancedLegendComponent implements OnChanges {
     }
   }
 
-  onFocus(event: FocusEvent, item: AdvancedLegendItem): void {
+  onFocus(event: Event, item: AdvancedLegendItem): void {
     // a click focuses the item too, but there the pointer already activated it
-    if ((event.target as Element).matches(':focus-visible')) {
+    // the focus becomes visible with the next key press, which is why this runs on keyup as well
+    if (this.focusedLabel !== item.label && (event.target as Element).matches(':focus-visible')) {
       this.focusedLabel = item.label;
       if (this.hoveredLabel !== item.label) {
         this.activate.emit(item.data);

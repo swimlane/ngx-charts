@@ -181,6 +181,22 @@ describe('<ngx-charts-legend>', () => {
     expect(deactivated()).toBe(1);
   });
 
+  it('should activate a clicked entry when a later key press makes its focus visible', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement.querySelector('.legend-entry');
+    const focusVisible = vi.spyOn(element, 'matches').mockReturnValue(false);
+    element.dispatchEvent(new FocusEvent('focus'));
+    expect(fixture.componentInstance.events).toEqual([]);
+
+    focusVisible.mockReturnValue(true);
+    element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
+    element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
+    element.dispatchEvent(new FocusEvent('blur'));
+    expect(fixture.componentInstance.events.map(([type]) => type)).toEqual(['activate', 'deactivate']);
+  });
+
   it('should not activate the entry again when a click focuses it', () => {
     const fixture = TestBed.createComponent(TestComponent);
     fixture.detectChanges();

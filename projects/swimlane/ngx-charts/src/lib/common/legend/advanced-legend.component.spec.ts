@@ -298,6 +298,22 @@ describe('<ngx-charts-advanced-legend>', () => {
     expect(deactivated()).toBe(1);
   });
 
+  it('should activate a clicked item when a later key press makes its focus visible', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement.querySelector('.legend-item');
+    const focusVisible = vi.spyOn(element, 'matches').mockReturnValue(false);
+    element.dispatchEvent(new FocusEvent('focus'));
+    expect(fixture.componentInstance.events).toEqual([]);
+
+    focusVisible.mockReturnValue(true);
+    element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
+    element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
+    element.dispatchEvent(new FocusEvent('blur'));
+    expect(fixture.componentInstance.events.map(([type]) => type)).toEqual(['activate', 'deactivate']);
+  });
+
   function loadLegendItemElements(fixture: ComponentFixture<TestComponent>) {
     const legendItemsElements = fixture.debugElement.nativeElement.querySelector('.legend-items');
     const legendItemValueElements = fixture.debugElement.nativeElement.querySelectorAll('.legend-items .item-value');
