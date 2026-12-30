@@ -46,11 +46,17 @@ export interface AdvancedLegendItem {
         <div class="legend-items">
           <div
             *ngFor="let legendItem of legendItems; trackBy: trackBy"
-            tabindex="-1"
+            role="button"
+            tabindex="0"
             class="legend-item"
-            (mouseenter)="activate.emit(legendItem.data)"
-            (mouseleave)="deactivate.emit(legendItem.data)"
+            (mouseenter)="onMouseEnter(legendItem)"
+            (mouseleave)="onMouseLeave($event, legendItem)"
             (click)="select.emit(legendItem.data)"
+            (keydown.enter)="onKeydown($event, legendItem.data)"
+            (keydown.space)="onKeydown($event, legendItem.data)"
+            (keyup)="onFocus($event, legendItem)"
+            (focus)="onFocus($event, legendItem)"
+            (blur)="onBlur(legendItem)"
           >
             <div class="item-color" [style.border-left-color]="legendItem.color"></div>
             <div
@@ -105,8 +111,55 @@ export class AdvancedLegendComponent implements OnChanges {
 
   defaultValueFormatting: (value: StringOrNumberOrDate) => string = value => value.toLocaleString();
 
+  // labels, because the data items are replaced when the chart updates
+  private hoveredLabel: string = null;
+  private focusedLabel: string = null;
+
   ngOnChanges(changes: SimpleChanges): void {
     this.update();
+  }
+
+  onMouseEnter(item: AdvancedLegendItem): void {
+    this.hoveredLabel = item.label;
+    this.activate.emit(item.data);
+  }
+
+  onMouseLeave(event: MouseEvent, item: AdvancedLegendItem): void {
+    this.hoveredLabel = null;
+    // a key press can make an item that was focused by a click match :focus-visible without a new focus event
+    if ((event.target as Element).matches(':focus-visible')) {
+      this.focusedLabel = item.label;
+    }
+    if (this.focusedLabel !== item.label) {
+      this.deactivate.emit(item.data);
+    }
+  }
+
+  onKeydown(event: Event, item: DataItem): void {
+    event.preventDefault();
+    if (!(event as KeyboardEvent).repeat) {
+      this.select.emit(item);
+    }
+  }
+
+  onFocus(event: Event, item: AdvancedLegendItem): void {
+    // a click focuses the item too, but there the pointer already activated it
+    // the focus becomes visible with the next key press, which is why this runs on keyup as well
+    if (this.focusedLabel !== item.label && (event.target as Element).matches(':focus-visible')) {
+      this.focusedLabel = item.label;
+      if (this.hoveredLabel !== item.label) {
+        this.activate.emit(item.data);
+      }
+    }
+  }
+
+  onBlur(item: AdvancedLegendItem): void {
+    if (this.focusedLabel === item.label) {
+      this.focusedLabel = null;
+      if (this.hoveredLabel !== item.label) {
+        this.deactivate.emit(item.data);
+      }
+    }
   }
 
   getTotal(): number {

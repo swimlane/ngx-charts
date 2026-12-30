@@ -25,8 +25,12 @@
         display: inline-block;
         cursor: pointer;
 
-        &:focus {
+        &:focus:not(:focus-visible) {
           outline: none;
+        }
+
+        &:focus-visible {
+          outline-offset: -2px;
         }
 
         &:hover {

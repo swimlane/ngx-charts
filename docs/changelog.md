@@ -3,6 +3,7 @@
 ## HEAD (unreleased)
 
 - Fix: Pie Grid animated percent label now matches the static label (72.7% no longer rounds to 73% when animations are on).
+- Enhancement: Legend entries can be reached and selected with the keyboard.
 
 ## 25.0.4
 

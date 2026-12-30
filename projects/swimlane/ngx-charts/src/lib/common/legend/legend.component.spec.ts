@@ -19,6 +19,9 @@ const longLabel = 'A very long legend label that should truncate with an ellipsi
       [data]="seriesData"
       [height]="legendHeight"
       [width]="legendWidth"
+      (labelClick)="events.push(['click', $event])"
+      (labelActivate)="events.push(['activate', $event.name])"
+      (labelDeactivate)="events.push(['deactivate', $event.name])"
     >
     </ngx-charts-legend>
   `,
@@ -32,6 +35,7 @@ class TestComponent {
   colors: any;
   legendHeight: number = 200;
   legendWidth: number = 120;
+  events: [string, string][] = [];
 
   constructor() {
     const scheme: Color = {
@@ -96,5 +100,112 @@ describe('<ngx-charts-legend>', () => {
     expect(styles.textOverflow).toBe('ellipsis');
     expect(styles.overflow).toBe('hidden');
     expect(styles.whiteSpace).toBe('nowrap');
+  });
+
+  it('should make every entry reachable and operable with the keyboard', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const entries: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.legend-entry'));
+    expect(entries.map(entry => entry.tabIndex)).toEqual([0, 0]);
+    expect(entries.map(entry => entry.getAttribute('role'))).toEqual(['button', 'button']);
+
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    entries[0].dispatchEvent(enter);
+    entries[1].dispatchEvent(space);
+    entries[1].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat: true }));
+
+    expect(fixture.componentInstance.events).toEqual([
+      ['click', 'complete'],
+      ['click', 'not complete']
+    ]);
+    expect(space.defaultPrevented).toBe(true);
+  });
+
+  it('should activate the entry while it has keyboard focus', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const entry: HTMLElement = fixture.nativeElement.querySelector('.legend-entry');
+    vi.spyOn(entry, 'matches').mockReturnValue(true);
+    entry.dispatchEvent(new FocusEvent('focus'));
+    entry.dispatchEvent(new FocusEvent('blur'));
+
+    expect(fixture.componentInstance.events).toEqual([
+      ['activate', 'complete'],
+      ['deactivate', 'complete']
+    ]);
+  });
+
+  it('should keep the entry active until it is neither hovered nor focused', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement.querySelector('ngx-charts-legend-entry');
+    const entry: HTMLElement = host.querySelector('.legend-entry');
+    const focusVisible = vi.spyOn(entry, 'matches').mockReturnValue(true);
+    const deactivated = () => fixture.componentInstance.events.filter(([type]) => type === 'deactivate').length;
+
+    entry.dispatchEvent(new FocusEvent('focus'));
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(deactivated()).toBe(0);
+
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    focusVisible.mockReturnValue(false);
+    entry.dispatchEvent(new FocusEvent('blur'));
+    expect(deactivated()).toBe(0);
+
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(deactivated()).toBe(1);
+  });
+
+  it('should keep a clicked entry active once a key press makes its focus visible', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement.querySelector('ngx-charts-legend-entry');
+    const entry: HTMLElement = host.querySelector('.legend-entry');
+    const focusVisible = vi.spyOn(entry, 'matches').mockReturnValue(false);
+    const deactivated = () => fixture.componentInstance.events.filter(([type]) => type === 'deactivate').length;
+
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    entry.dispatchEvent(new FocusEvent('focus'));
+    focusVisible.mockReturnValue(true);
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(deactivated()).toBe(0);
+
+    focusVisible.mockReturnValue(false);
+    entry.dispatchEvent(new FocusEvent('blur'));
+    expect(deactivated()).toBe(1);
+  });
+
+  it('should activate a clicked entry when a later key press makes its focus visible', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement.querySelector('.legend-entry');
+    const focusVisible = vi.spyOn(element, 'matches').mockReturnValue(false);
+    element.dispatchEvent(new FocusEvent('focus'));
+    expect(fixture.componentInstance.events).toEqual([]);
+
+    focusVisible.mockReturnValue(true);
+    element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
+    element.dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift' }));
+    element.dispatchEvent(new FocusEvent('blur'));
+    expect(fixture.componentInstance.events.map(([type]) => type)).toEqual(['activate', 'deactivate']);
+  });
+
+  it('should not activate the entry again when a click focuses it', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const entry: HTMLElement = fixture.nativeElement.querySelector('.legend-entry');
+    vi.spyOn(entry, 'matches').mockReturnValue(false);
+    entry.dispatchEvent(new FocusEvent('focus'));
+    entry.dispatchEvent(new FocusEvent('blur'));
+
+    expect(fixture.componentInstance.events).toEqual([]);
   });
 });
