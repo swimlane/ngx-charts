@@ -144,7 +144,7 @@ describe('<ngx-charts-legend>', () => {
 
     const host: HTMLElement = fixture.nativeElement.querySelector('ngx-charts-legend-entry');
     const entry: HTMLElement = host.querySelector('.legend-entry');
-    vi.spyOn(entry, 'matches').mockReturnValue(true);
+    const focusVisible = vi.spyOn(entry, 'matches').mockReturnValue(true);
     const deactivated = () => fixture.componentInstance.events.filter(([type]) => type === 'deactivate').length;
 
     entry.dispatchEvent(new FocusEvent('focus'));
@@ -153,10 +153,31 @@ describe('<ngx-charts-legend>', () => {
     expect(deactivated()).toBe(0);
 
     host.dispatchEvent(new MouseEvent('mouseenter'));
+    focusVisible.mockReturnValue(false);
     entry.dispatchEvent(new FocusEvent('blur'));
     expect(deactivated()).toBe(0);
 
     host.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(deactivated()).toBe(1);
+  });
+
+  it('should keep a clicked entry active once a key press makes its focus visible', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const host: HTMLElement = fixture.nativeElement.querySelector('ngx-charts-legend-entry');
+    const entry: HTMLElement = host.querySelector('.legend-entry');
+    const focusVisible = vi.spyOn(entry, 'matches').mockReturnValue(false);
+    const deactivated = () => fixture.componentInstance.events.filter(([type]) => type === 'deactivate').length;
+
+    host.dispatchEvent(new MouseEvent('mouseenter'));
+    entry.dispatchEvent(new FocusEvent('focus'));
+    focusVisible.mockReturnValue(true);
+    host.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(deactivated()).toBe(0);
+
+    focusVisible.mockReturnValue(false);
+    entry.dispatchEvent(new FocusEvent('blur'));
     expect(deactivated()).toBe(1);
   });
 

@@ -50,7 +50,7 @@ export interface AdvancedLegendItem {
             tabindex="0"
             class="legend-item"
             (mouseenter)="onMouseEnter(legendItem)"
-            (mouseleave)="onMouseLeave(legendItem)"
+            (mouseleave)="onMouseLeave($event, legendItem)"
             (click)="select.emit(legendItem.data)"
             (keydown.enter)="onKeydown($event, legendItem.data)"
             (keydown.space)="onKeydown($event, legendItem.data)"
@@ -123,8 +123,12 @@ export class AdvancedLegendComponent implements OnChanges {
     this.activate.emit(item.data);
   }
 
-  onMouseLeave(item: AdvancedLegendItem): void {
+  onMouseLeave(event: MouseEvent, item: AdvancedLegendItem): void {
     this.hoveredLabel = null;
+    // a key press can make an item that was focused by a click match :focus-visible without a new focus event
+    if ((event.target as Element).matches(':focus-visible')) {
+      this.focusedLabel = item.label;
+    }
     if (this.focusedLabel !== item.label) {
       this.deactivate.emit(item.data);
     }

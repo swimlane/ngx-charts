@@ -1,9 +1,19 @@
-import { Component, Input, Output, ChangeDetectionStrategy, HostListener, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  ChangeDetectionStrategy,
+  ElementRef,
+  HostListener,
+  EventEmitter,
+  ViewChild
+} from '@angular/core';
 
 @Component({
   selector: 'ngx-charts-legend-entry',
   template: `
     <span
+      #entry
       [title]="formattedLabel"
       role="button"
       tabindex="0"
@@ -35,6 +45,8 @@ export class LegendEntryComponent {
   @Output() deactivate: EventEmitter<{ name: string }> = new EventEmitter();
   @Output() toggle: EventEmitter<string> = new EventEmitter();
 
+  @ViewChild('entry', { static: true }) private entry: ElementRef<HTMLElement>;
+
   private hovered = false;
   private focused = false;
 
@@ -51,6 +63,8 @@ export class LegendEntryComponent {
   @HostListener('mouseleave')
   onMouseLeave(): void {
     this.hovered = false;
+    // a key press can make an entry that was focused by a click match :focus-visible without a new focus event
+    this.focused = this.focused || this.entry.nativeElement.matches(':focus-visible');
     if (!this.focused) {
       this.deactivate.emit({ name: this.label });
     }

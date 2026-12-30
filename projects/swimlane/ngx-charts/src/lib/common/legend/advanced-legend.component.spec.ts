@@ -279,6 +279,25 @@ describe('<ngx-charts-advanced-legend>', () => {
     expect(deactivated()).toBe(1);
   });
 
+  it('should keep a clicked item active once a key press makes its focus visible', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.detectChanges();
+
+    const item: HTMLElement = fixture.nativeElement.querySelector('.legend-item');
+    const focusVisible = vi.spyOn(item, 'matches').mockReturnValue(false);
+    const deactivated = () => fixture.componentInstance.events.filter(([type]) => type === 'deactivate').length;
+
+    item.dispatchEvent(new MouseEvent('mouseenter'));
+    item.dispatchEvent(new FocusEvent('focus'));
+    focusVisible.mockReturnValue(true);
+    item.dispatchEvent(new MouseEvent('mouseleave'));
+    expect(deactivated()).toBe(0);
+
+    focusVisible.mockReturnValue(false);
+    item.dispatchEvent(new FocusEvent('blur'));
+    expect(deactivated()).toBe(1);
+  });
+
   function loadLegendItemElements(fixture: ComponentFixture<TestComponent>) {
     const legendItemsElements = fixture.debugElement.nativeElement.querySelector('.legend-items');
     const legendItemValueElements = fixture.debugElement.nativeElement.querySelectorAll('.legend-items .item-value');
