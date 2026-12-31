@@ -81,8 +81,23 @@ describe('<ngx-charts-pie>', () => {
 
       const testArc: any = arc().innerRadius(0).outerRadius(180).startAngle(0).endAngle(1.0984497063524654);
 
-      expect(arcElement.getAttribute('d')).toEqual(testArc());
+      expect(arcElement.getAttribute('d')).toEqual(testArc.digits(null)());
     });
+  });
+
+  it('should keep distinct endpoints for an almost full circle', () => {
+    const fixture = TestBed.createComponent(TestComponent);
+    fixture.componentInstance.single = [
+      { name: 'Germany', value: 18 },
+      { name: 'United States', value: 83333334 }
+    ];
+    fixture.detectChanges();
+
+    const largeSlice = fixture.nativeElement.querySelectorAll('path.arc')[1];
+    const [start, curve] = largeSlice.getAttribute('d').slice(1).split(/[AL]/);
+    const end = curve.split(',').slice(-2).join(',');
+
+    expect(start).not.toEqual(end);
   });
 
   describe('doughnut', () => {
@@ -100,7 +115,7 @@ describe('<ngx-charts-pie>', () => {
         .startAngle(0)
         .endAngle(1.0984497063524654);
 
-      expect(arcElement.getAttribute('d')).toEqual(testArc());
+      expect(arcElement.getAttribute('d')).toEqual(testArc.digits(null)());
     });
   });
 
@@ -120,7 +135,7 @@ describe('<ngx-charts-pie>', () => {
         .startAngle(0)
         .endAngle(1.0984497063524654);
 
-      expect(arcElement.getAttribute('d')).toEqual(testArc());
+      expect(arcElement.getAttribute('d')).toEqual(testArc.digits(null)());
     });
   });
 });
