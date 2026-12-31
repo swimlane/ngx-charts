@@ -110,7 +110,9 @@ export class PieArcComponent implements OnChanges {
       outerRadius = (this.outerRadius * this.value) / this.max;
     }
 
-    return arc().innerRadius(this.innerRadius).outerRadius(outerRadius).cornerRadius(this.cornerRadius);
+    // Rounding can make both endpoints of an almost complete circle identical, so SVG omits the arc.
+    const generator: any = arc().innerRadius(this.innerRadius).outerRadius(outerRadius).cornerRadius(this.cornerRadius);
+    return generator.digits(null);
   }
 
   loadAnimation(): void {
